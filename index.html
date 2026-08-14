@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday Surprise!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;1,600&family=Caveat:wght@500;700&family=Quicksand:wght@400;500;600;700&family=Fredoka:wght@400;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  :root{
+    --white:#FFFDFB;
+    --cream:#FFF3EF;
+    --blush:#FFD3DC;
+    --pink:#FF9FB2;
+    --rose:#F0577A;
+    --red:#D62839;
+    --deep:#5C1A2B;
+    --gold:#F6C453;
+    --shadow: 0 10px 30px rgba(214,40,57,0.15);
+  }
+
+  /* Themes */
+  body.theme-lovely {
+    background: linear-gradient(180deg, var(--white) 0%, var(--cream) 100%);
+    color: var(--deep);
+  }
+  body.theme-pastel {
+    background: linear-gradient(180deg, #E0F7FA 0%, #E8EAF6 100%);
+    color: #1A237E;
+    --rose: #3F51B5;
+    --red: #303F9F;
+    --blush: #C5CAE9;
+  }
+  body.theme-dark {
+    background: linear-gradient(180deg, #1A1A2E 0%, #16213E 100%);
+    color: #E94560;
+    --rose: #E94560;
+    --red: #FF2E63;
+    --deep: #FFFFFF;
+    --white: #0F3460;
+    --cream: #1A1A2E;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:'Quicksand',sans-serif;
+    overflow-x:hidden;
+    transition: background 0.5s ease, color 0.5s ease;
+  }
+  h1,h2,h3{font-family:'Playfair Display',serif;}
+  .script{font-family:'Caveat',cursive;}
+
+  /* Floating Hearts Background Canvas */
+  #heartsCanvas{position:fixed;inset:0;pointer-events:none;z-index:1;}
+
+  /* Floating Particles (Pandas, Dolls, Balloons) */
+  @keyframes floatUp {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+  }
+  .particle-extra {
+    position: fixed;
+    bottom: -50px;
+    font-size: 26px;
+    animation: floatUp 8s linear infinite;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  /* GATE (envelope screen) */
+  #gate{
+    position:fixed;inset:0;z-index:50;
+    background:radial-gradient(circle at 50% 40%, var(--blush), var(--pink) 70%, var(--rose));
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    transition:opacity .8s ease, visibility .8s ease;
+  }
+  #gate.hidden{opacity:0;visibility:hidden;pointer-events:none;}
+  .envelope{
+    width:150px;height:110px;position:relative;cursor:pointer;
+    animation:floatEnvelope 3s ease-in-out infinite;
+  }
+  @keyframes floatEnvelope{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+  .envelope-body{
+    position:absolute;inset:0;background:var(--white);border-radius:8px;
+    box-shadow:var(--shadow);
+  }
+  .envelope-flap{
+    position:absolute;top:0;left:0;width:0;height:0;
+    border-left:75px solid transparent;
+    border-right:75px solid transparent;
+    border-top:60px solid var(--rose);
+    transform-origin:top;
+    transition:transform .6s ease;
+    z-index:2;
+  }
+  .envelope.open .envelope-flap{transform:rotateX(180deg);}
+  .envelope-heart{
+    position:absolute;top:38px;left:50%;transform:translateX(-50%);
+    color:var(--red);font-size:26px;z-index:1;
+  }
+  #gate p{
+    margin-top:34px;font-family:'Caveat',cursive;font-size:1.6rem;color:var(--deep);
+    text-align:center;
+  }
+  #gate .sub{font-family:'Quicksand',sans-serif;font-size:.95rem;color:var(--deep);opacity:.75;margin-top:6px;}
+
+  /* SECTIONS */
+  section{
+    position:relative;z-index:3;
+    padding:60px 20px;
+    max-width:760px;margin:0 auto;
+    text-align:center;
+  }
+
+  /* HERO */
+  #hero{padding-top:40px;}
+  .teddy-wrap{position:relative;width:200px;height:200px;margin:0 auto 10px;}
+  .teddy{width:100%;height:100%;animation:sway 4s ease-in-out infinite;transform-origin:bottom center;}
+  @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  #hero h1{
+    font-size:clamp(2.2rem,7vw,3.6rem);
+    color:var(--rose);
+    margin-top:8px;
+    line-height:1.15;
+  }
+  #hero .name{
+    color:var(--red);
+    font-family:'Caveat',cursive;
+    font-size:1.3em;
+  }
+  #hero .tagline{
+    margin-top:14px;font-size:1.05rem;color:var(--deep);opacity:.8;
+  }
+  .balloon{
+    position:absolute;font-size:2rem;animation:rise 6s ease-in-out infinite;opacity:.9;
+  }
+  @keyframes rise{0%{transform:translateY(0) rotate(0)}50%{transform:translateY(-22px) rotate(6deg)}100%{transform:translateY(0) rotate(0)}}
+
+  /* COUNTDOWN TIMER */
+  .timer-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 25px;
+  }
+  .timer-card {
+    background: var(--white); padding: 12px 8px; border-radius: 16px;
+    box-shadow: var(--shadow); border: 2px solid var(--blush);
+  }
+  .timer-card span { display: block; }
+  .timer-num { font-size: 1.8rem; font-weight: 700; color: var(--rose); }
+  .timer-lbl { font-size: 0.75rem; text-transform: uppercase; opacity: 0.8; }
+
+  /* MESSAGE TYPEWRITER */
+  #message{
+    background:var(--white);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:40px 25px;
+    margin-top: 30px;
+  }
+  #message h2{color:var(--rose);font-size:1.7rem;margin-bottom:20px;}
+  #typewriter{
+    font-family:'Caveat',cursive;font-size:1.5rem;line-height:1.6;color:var(--deep);
+    min-height:120px;text-align:left;display:inline-block;width: 100%;
+  }
+  #typewriter .cursor{display:inline-block;width:2px;background:var(--red);margin-left:2px;animation:blink 1s step-end infinite;}
+  @keyframes blink{50%{opacity:0}}
+  .step-dots{display:flex;justify-content:center;gap:8px;margin-top:22px;}
+  .step-dots span{width:8px;height:8px;border-radius:50%;background:var(--blush);transition:background .3s ease,transform .3s ease;}
+  .step-dots span.active{background:var(--red);transform:scale(1.3);}
+  .continue-btn{
+    margin-top:22px;font-family:'Quicksand',sans-serif;font-weight:700;font-size:.95rem;
+    background:var(--rose);color:var(--white);border:none;padding:12px 30px;
+    border-radius:50px;cursor:pointer;box-shadow:0 6px 16px rgba(214,40,57,.3);
+    opacity:0;transform:translateY(6px);pointer-events:none;
+    transition:opacity .4s ease,transform .4s ease;
+  }
+  .continue-btn.show{opacity:1;transform:translateY(0);pointer-events:auto;}
+  .continue-btn:active{transform:scale(.95);}
+
+  /* GALLERY */
+  #gallery h2{color:var(--rose);margin-bottom:30px;font-size:1.7rem;}
+  .gallery-grid{
+    display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+    gap:16px;
+  }
+  .polaroid{
+    background:var(--white);padding:10px 10px 26px;border-radius:6px;
+    box-shadow:var(--shadow);
+    transform:rotate(var(--r,-2deg));
+    transition:transform .3s ease;
+  }
+  .polaroid:nth-child(even){--r:2deg;}
+  .polaroid:nth-child(3n){--r:-4deg;}
+  .polaroid:hover{transform:rotate(0deg) scale(1.05);}
+  .polaroid img{width:100%;height:150px;object-fit:cover;border-radius:3px;display:block;background:var(--blush);}
+  .polaroid span{
+    display:block;text-align:center;font-family:'Caveat',cursive;font-size:1rem;
+    margin-top:8px;color:var(--deep);
+  }
+
+  /* LOVE LETTER */
+  #letter{
+    background:linear-gradient(135deg, var(--blush), var(--white));
+    border-radius:24px;box-shadow:var(--shadow);padding:40px 25px;
+    margin-top: 30px;
+  }
+  #letter h2{color:var(--red);margin-bottom:18px;font-size:1.7rem;}
+  #letter p{
+    font-family:'Caveat',cursive;font-size:1.35rem;line-height:1.7;text-align:left;color:var(--deep);
+  }
+  #letter .signoff{text-align:right;margin-top:18px;font-size:1.5rem;color:var(--rose);}
+
+  /* VIRTUAL CAKE & CELEBRATION */
+  #celebrate{padding-bottom:60px; margin-top: 30px;}
+  #celebrate h2{color:var(--rose);margin-bottom:14px;font-size:1.7rem;}
+
+  .cake-container {
+    position: relative; width: 180px; height: 180px; margin: 20px auto;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+  }
+  .candle {
+    cursor: pointer; margin-bottom: 5px; display: flex; flex-direction: column; align-items: center;
+  }
+  .flame {
+    width: 16px; height: 24px; background: #F6C453; border-radius: 50%;
+    box-shadow: 0 0 15px #F6C453; animation: flicker 0.6s infinite ease-in-out;
+  }
+  .flame.off { display: none; }
+  @keyframes flicker {
+    0%, 100% { transform: scale(1); opacity: 0.9; }
+    50% { transform: scale(1.2); opacity: 1; }
+  }
+  .candle-stick { width: 8px; height: 30px; background: linear-gradient(to bottom, #FF9FB2, #F0577A); border-radius: 3px; }
+  .cake-top {
+    width: 140px; height: 50px; background: #FF9FB2; border-radius: 15px 15px 0 0;
+    border-top: 4px solid var(--white); display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem; font-weight: 700; color: var(--deep); position: relative;
+  }
+  .cake-bottom {
+    width: 170px; height: 45px; background: #F6C453; border-radius: 0 0 20px 20px;
+    border-top: 3px solid #FF9FB2; display: flex; align-items: center; justify-content: center;
+    font-size: 1.2rem;
+  }
+
+  .powered-by {
+    font-size: 0.8rem; font-weight: 700; color: var(--rose); letter-spacing: 1px;
+    margin-top: 15px; text-transform: uppercase;
+  }
+
+  .whatsapp-btn {
+    font-family:'Quicksand',sans-serif;font-weight:700;font-size:1.1rem;
+    background:#25D366;color:var(--white);border:none;padding:16px 36px;
+    border-radius:50px;cursor:pointer;box-shadow:0 8px 20px rgba(37,211,102,0.35);
+    margin-top: 20px; transition:transform .2s ease; display: inline-flex;
+    align-items: center; gap: 10px; text-decoration: none;
+  }
+  .whatsapp-btn:active{transform:scale(.95);}
+
+  /* FIXED FLOATING BUTTONS */
+  #musicToggle, #adminBtn {
+    position:fixed; bottom:20px; z-index:40;
+    height:50px; border-radius:50px; border:none;
+    color:var(--white); font-weight: 700; box-shadow:var(--shadow); cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap: 6px; padding: 0 16px;
+  }
+  #musicToggle { right:20px; background:var(--rose); font-size:1.2rem; width: 50px; padding:0; }
+  #musicToggle.spinning { animation:spin 4s linear infinite; }
+  @keyframes spin{100%{transform:rotate(360deg)}}
+
+  #adminBtn { top:20px; right:20px; bottom:auto; background:var(--white); color:var(--deep); border: 1px solid var(--blush); font-size: 0.85rem; }
+
+  /* ADMIN MODAL */
+  #adminModal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(5px);
+    z-index: 100; display: none; align-items: center; justify-content: center; p: 15px;
+  }
+  #adminModal.active { display: flex; }
+  .modal-box {
+    background: var(--white); border-radius: 20px; width: 100%; max-width: 500px;
+    padding: 25px; max-height: 85vh; overflow-y: auto; text-align: left; box-shadow: var(--shadow);
+    color: #333;
+  }
+  .modal-box h3 { color: var(--rose); margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;}
+  .modal-box label { font-size: 0.85rem; font-weight: 700; margin-top: 10px; display: block; color: #555; }
+  .modal-box input, .modal-box textarea, .modal-box select {
+    width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 8px; margin-top: 4px; font-family: inherit;
+  }
+  .modal-btn {
+    width: 100%; background: var(--rose); color: #fff; font-weight: 700; padding: 12px;
+    border: none; border-radius: 10px; margin-top: 18px; cursor: pointer;
+  }
+
+  footer{
+    position:relative;z-index:3;text-align:center;padding:28px 10px 40px;
+    font-size:.85rem;color:var(--deep);opacity:.75;
+  }
+</style>
+</head>
+<body class="theme-lovely">
+
+<canvas id="heartsCanvas"></canvas>
+<div id="particleExtraContainer"></div>
+
+<!-- ADMIN BUTTON -->
+<button id="adminBtn" onclick="openAdminModal()"><i class="fa-solid fa-gear text-pink-500"></i> Admin</button>
+
+<!-- GATE (Envelope Entrance) -->
+<div id="gate">
+  <div class="envelope" id="envelope">
+    <div class="envelope-heart">💌</div>
+    <div class="envelope-body"></div>
+    <div class="envelope-flap"></div>
+  </div>
+  <p>You've got a Surprise...</p>
+  <div class="sub">click the envelope to open it 💕</div>
+</div>
+
+<!-- HERO SECTION -->
+<section id="hero">
+  <div class="teddy-wrap">
+    <span class="balloon" style="left:-10px;top:10px;">🎈</span>
+    <span class="balloon" style="right:-10px;top:30px;animation-delay:1s;">🎈</span>
+    <svg class="teddy" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="60" cy="45" rx="20" ry="20" fill="#E8A87C"/>
+      <ellipse cx="140" cy="45" rx="20" ry="20" fill="#E8A87C"/>
+      <ellipse cx="60" cy="45" rx="10" ry="10" fill="#FFD3DC"/>
+      <ellipse cx="140" cy="45" rx="10" ry="10" fill="#FFD3DC"/>
+      <circle cx="100" cy="80" r="55" fill="#D9A066"/>
+      <circle cx="70" cy="70" r="7" fill="#5C1A2B"/>
+      <circle cx="130" cy="70" r="7" fill="#5C1A2B"/>
+      <ellipse cx="100" cy="95" rx="18" ry="14" fill="#F6E7D8"/>
+      <ellipse cx="100" cy="98" rx="6" ry="5" fill="#5C1A2B"/>
+      <path d="M100 103 Q100 112 90 112" stroke="#5C1A2B" stroke-width="2" fill="none"/>
+      <path d="M100 103 Q100 112 110 112" stroke="#5C1A2B" stroke-width="2" fill="none"/>
+      <ellipse cx="100" cy="175" rx="65" ry="45" fill="#D9A066"/>
+      <ellipse cx="100" cy="170" rx="30" ry="22" fill="#F6E7D8"/>
+      <circle cx="50" cy="160" r="18" fill="#D9A066"/>
+      <circle cx="150" cy="160" r="18" fill="#D9A066"/>
+      <circle cx="100" cy="150" r="9" fill="#F0577A"/>
+    </svg>
+  </div>
+  <h1>Happy Birthday<br><span class="name" id="dispName">PAHANYAA</span> 🎂</h1>
+  <p class="tagline" id="dispTagline">A little surprise for my best friend, on your special day... 💗</p>
+
+  <!-- COUNTDOWN TIMER -->
+  <div class="timer-grid">
+    <div class="timer-card"><span class="timer-num" id="tDays">00</span><span class="timer-lbl">Days</span></div>
+    <div class="timer-card"><span class="timer-num" id="tHours">00</span><span class="timer-lbl">Hours</span></div>
+    <div class="timer-card"><span class="timer-num" id="tMins">00</span><span class="timer-lbl">Mins</span></div>
+    <div class="timer-card"><span class="timer-num" id="tSecs">00</span><span class="timer-lbl">Secs</span></div>
+  </div>
+</section>
+
+<!-- STEP-BY-STEP MESSAGE -->
+<section id="message">
+  <h2>💕 A Special Message for You</h2>
+  <div id="typewriter"></div>
+  <button class="continue-btn" id="continueBtn">Next →</button>
+  <div class="step-dots" id="stepDots"></div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery">
+  <h2>📸 Our Memories</h2>
+  <div class="gallery-grid" id="galleryGrid">
+    <!-- Photos loaded dynamically -->
+  </div>
+</section>
+
+<!-- LOVE LETTER -->
+<section id="letter">
+  <h2>💌 A Letter for You</h2>
+  <p id="dispLetter">
+    I'm writing this to tell you a few things I don't say enough.<br><br>
+    Ever since you came into my life, everything changed. Your smile, your support, every moment I get to spend with you means so much to me.<br><br>
+    It's your birthday today, so I want to tell you - you're my best friend, and you deserve nothing but the best! 🧸💗
+  </p>
+  <div class="signoff" id="dispSignoff">— Nirosha Sandaruwan❤️</div>
+</section>
+
+<!-- VIRTUAL CAKE & CELEBRATE -->
+<section id="celebrate">
+  <h2>🎉 Make a Wish & Blow Candles!</h2>
+  <p>Click the candle flame to blow it out!</p>
+  
+  <div class="cake-container">
+    <div class="candle" onclick="blowCandle()">
+      <div class="flame" id="flame"></div>
+      <div class="candle-stick"></div>
+    </div>
+    <div class="cake-top">HAPPY BIRTHDAY</div>
+    <div class="cake-bottom">🍓 🎂 🍓</div>
+  </div>
+
+  <div class="powered-by">Powered by Nirosha Sandaruwan</div>
+
+  <div>
+    <button class="whatsapp-btn" onclick="sendWhatsApp()">
+      <i class="fa-brands fa-whatsapp text-2xl"></i> Say Thank You 🥰
+    </button>
+  </div>
+</section>
+
+<!-- MUSIC TOGGLE BUTTON -->
+<button id="musicToggle" title="Music on/off">🎵</button>
+
+<audio id="bgMusic" loop>
+  <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7315b.mp3?filename=happy-birthday-155461.mp3" type="audio/mpeg">
+</audio>
+
+<footer>
+  <div>Developed with ❤️ by <strong>Nirosha Sandaruwan</strong></div>
+</footer>
+
+<!-- ADMIN PANEL MODAL -->
+<div id="adminModal">
+  <div class="modal-box">
+    <h3>⚙️ Admin Panel <span style="cursor:pointer;" onclick="closeAdminModal()">&times;</span></h3>
+
+    <!-- LOGIN STEP -->
+    <div id="adminAuthStep">
+      <p style="font-size:0.85rem; color:#666;">Enter passcode to unlock admin panel:</p>
+      <!-- Password field type="password" hides digits completely -->
+      <input type="password" id="adminPassInput" placeholder="Enter Passcode">
+      <button class="modal-btn" onclick="checkAdminPass()">Login</button>
+    </div>
+
+    <!-- SETTINGS EDIT STEP -->
+    <div id="adminFormStep" style="display:none;">
+      <label>Target Name:</label>
+      <input type="text" id="cfgName">
+
+      <label>Tagline Text:</label>
+      <input type="text" id="cfgTagline">
+
+      <label>Birthday Date (for Countdown):</label>
+      <input type="date" id="cfgDate">
+
+      <label>Typing Message Steps (One per line):</label>
+      <textarea id="cfgSteps" rows="4"></textarea>
+
+      <label>Photo Gallery Image URLs (Comma Separated):</label>
+      <textarea id="cfgPhotos" rows="3"></textarea>
+
+      <label>Special Letter Text:</label>
+      <textarea id="cfgLetter" rows="4"></textarea>
+
+      <label>Signoff Name:</label>
+      <input type="text" id="cfgSignoff">
+
+      <label>WhatsApp Number (With Country Code):</label>
+      <input type="text" id="cfgPhone">
+
+      <label>WhatsApp Pre-filled Message:</label>
+      <input type="text" id="cfgWMsg">
+
+      <label>Theme Style:</label>
+      <select id="cfgTheme">
+        <option value="theme-lovely">Lovely Pink & Cream</option>
+        <option value="theme-pastel">Pastel Dreams Blue</option>
+        <option value="theme-dark">Romantic Night Dark</option>
+      </select>
+
+      <button class="modal-btn" style="background:#25D366;" onclick="saveAdminConfig()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// DEFAULT DATA CONFIGURATION
+let config = {
+  name: "PAHANYAA",
+  tagline: "A little surprise for my best friend, on your special day...2026/08/15 💗",
+  targetDate: "2026-08-15",
+  steps: [
+    "Hi PAHANYAA! 🧸💕",
+    "Today 2026/08/15 is your special day...",
+    "The biggest thing I have to tell the world is - having a friend like you is my luck! 🍀",
+    "Through every sad time, every happy time, you stood by my side...",
+    "I never got to say thank you for that, so I'm saying it today. 💌",
+    "Happy Birthday PAHANYAA! May everything you get be the best of everything! 🎂🎉"
+  ],
+  photos: [
+    "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&auto=format&fit=crop"
+  ],
+  letter: "I'm writing this to tell you a few things I don't say enough.\n\nEver since you came into my life, everything changed. Your smile, your support, every moment I get to spend with you means so much to me.\n\nIt's your birthday today, so I want to tell you - you're my best friend, and you deserve nothing but the best! 🧸💗",
+  signoff: "— Nirosha Sandaruwan❤️",
+  phone: "94741570339",
+  whatsappMsg: "Thank you so much your surprise 🥹❤️",
+  theme: "theme-lovely"
+};
+
+let stepIndex = 0;
+let charIndex = 0;
+let typingTimer = null;
+
+// LOAD CONFIG FROM LOCALSTORAGE
+function loadAdminConfig() {
+  const saved = localStorage.getItem('pahanya_bday_config');
+  if (saved) {
+    config = JSON.parse(saved);
+  }
+  applyConfig();
+}
+
+// APPLY CONFIG TO INTERFACE
+function applyConfig() {
+  document.body.className = config.theme;
+  document.getElementById('dispName').innerText = config.name;
+  document.getElementById('dispTagline').innerText = config.tagline;
+  document.getElementById('dispLetter').innerHTML = config.letter.replace(/\n/g, '<br>');
+  document.getElementById('dispSignoff').innerText = config.signoff;
+
+  // Render Photos
+  const galleryGrid = document.getElementById('galleryGrid');
+  galleryGrid.innerHTML = '';
+  config.photos.forEach((url, i) => {
+    const div = document.createElement('div');
+    div.className = 'polaroid';
+    div.innerHTML = `<img src="${url}" alt="Memory ${i+1}"><span>Memory ${i+1}</span>`;
+    galleryGrid.appendChild(div);
+  });
+
+  // Re-build dots
+  const stepDotsWrap = document.getElementById('stepDots');
+  stepDotsWrap.innerHTML = '';
+  config.steps.forEach(() => {
+    const dot = document.createElement('span');
+    stepDotsWrap.appendChild(dot);
+  });
+
+  startCountdown(config.targetDate);
+}
+
+// TYPING STEP SYSTEM
+const el = document.getElementById('typewriter');
+const continueBtn = document.getElementById('continueBtn');
+
+function updateDots(){
+  const dots = document.getElementById('stepDots').children;
+  [...dots].forEach((d, idx) => d.classList.toggle('active', idx === stepIndex));
+}
+
+function typeCurrentStep(){
+  const text = config.steps[stepIndex] || "";
+  if(charIndex <= text.length){
+    el.innerHTML = text.slice(0, charIndex).replace(/\n/g,'<br>') + '<span class="cursor">&nbsp;</span>';
+    charIndex++;
+    typingTimer = setTimeout(typeCurrentStep, 42);
+  } else {
+    if(stepIndex < config.steps.length - 1){
+      continueBtn.textContent = 'Next →';
+      continueBtn.classList.add('show');
+    } else {
+      continueBtn.textContent = '🎉 Done!';
+      continueBtn.classList.add('show');
+    }
+  }
+}
+
+function startStep(){
+  charIndex = 0;
+  el.innerHTML = '<span class="cursor">&nbsp;</span>';
+  continueBtn.classList.remove('show');
+  updateDots();
+  clearTimeout(typingTimer);
+  typeCurrentStep();
+}
+
+continueBtn.addEventListener('click', () => {
+  if(stepIndex < config.steps.length - 1){
+    stepIndex++;
+    startStep();
+  } else {
+    continueBtn.classList.remove('show');
+    document.getElementById('gallery').scrollIntoView({behavior:'smooth'});
+  }
+});
+
+// ENVELOPE GATE
+const envelope = document.getElementById('envelope');
+const gate = document.getElementById('gate');
+envelope.addEventListener('click', () => {
+  envelope.classList.add('open');
+  setTimeout(() => {
+    gate.classList.add('hidden');
+    startStep();
+    tryPlayMusic();
+  }, 700);
+});
+
+// COUNTDOWN TIMER
+function startCountdown(dateStr) {
+  const target = new Date(dateStr).getTime();
+  setInterval(() => {
+    const now = new Date().getTime();
+    const diff = target - now;
+    if (diff > 0) {
+      document.getElementById('tDays').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+      document.getElementById('tHours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      document.getElementById('tMins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      document.getElementById('tSecs').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+    } else {
+      document.getElementById('tDays').innerText = "00";
+      document.getElementById('tHours').innerText = "00";
+      document.getElementById('tMins').innerText = "00";
+      document.getElementById('tSecs').innerText = "00";
+    }
+  }, 1000);
+}
+
+// VIRTUAL CAKE BLOW & CONFETTI
+function blowCandle() {
+  document.getElementById('flame').classList.add('off');
+  confetti({ particleCount: 150, spread: 80, origin: { y: 0.6 } });
+}
+
+// WHATSAPP REDIRECT
+function sendWhatsApp() {
+  confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 } });
+  const text = encodeURIComponent(config.whatsappMsg);
+  const url = `https://wa.me/${config.phone}?text=${text}`;
+  setTimeout(() => { window.open(url, '_blank'); }, 800);
+}
+
+// FLOATING HEARTS CANVAS
+const canvas = document.getElementById('heartsCanvas');
+const ctx = canvas.getContext('2d');
+function resize(){canvas.width = innerWidth; canvas.height = innerHeight;}
+resize(); addEventListener('resize', resize);
+const hearts = Array.from({length: 22}, () => ({
+  x: Math.random()*innerWidth,
+  y: Math.random()*innerHeight + innerHeight,
+  size: 10 + Math.random()*16,
+  speed: 0.3 + Math.random()*0.8,
+  drift: (Math.random()-0.5)*0.6,
+  opacity: 0.15 + Math.random()*0.25
+}));
+function drawHeart(x,y,size,opacity){
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = '#F0577A';
+  ctx.translate(x,y);
+  ctx.beginPath();
+  const s = size/16;
+  ctx.moveTo(0, 4*s);
+  ctx.bezierCurveTo(0,-2*s, -8*s,-2*s, -8*s,4*s);
+  ctx.bezierCurveTo(-8*s,10*s, 0,14*s, 0,18*s);
+  ctx.bezierCurveTo(0,14*s, 8*s,10*s, 8*s,4*s);
+  ctx.bezierCurveTo(8*s,-2*s, 0,-2*s, 0,4*s);
+  ctx.fill();
+  ctx.restore();
+}
+function animateHearts(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  hearts.forEach(h=>{
+    h.y -= h.speed; h.x += h.drift;
+    if(h.y < -20){ h.y = innerHeight + 20; h.x = Math.random()*innerWidth; }
+    drawHeart(h.x,h.y,h.size,h.opacity);
+  });
+  requestAnimationFrame(animateHearts);
+}
+animateHearts();
+
+// EXTRA PARTICLES (PANDAS, DOLLS, BALLOONS)
+function createParticles() {
+  const container = document.getElementById('particleExtraContainer');
+  const icons = ['🧸', '🐼', '🎈', '💖', '✨'];
+  setInterval(() => {
+    const p = document.createElement('div');
+    p.className = 'particle-extra';
+    p.innerText = icons[Math.floor(Math.random() * icons.length)];
+    p.style.left = Math.random() * 100 + 'vw';
+    p.style.animationDuration = (Math.random() * 4 + 6) + 's';
+    container.appendChild(p);
+    setTimeout(() => p.remove(), 8000);
+  }, 800);
+}
+createParticles();
+
+// MUSIC CONTROLLER
+const musicBtn = document.getElementById('musicToggle');
+const audio = document.getElementById('bgMusic');
+let musicOn = false;
+
+function tryPlayMusic(){
+  audio.play().then(()=>{ musicOn=true; musicBtn.classList.add('spinning'); }).catch(()=>{});
+}
+musicBtn.addEventListener('click', () => {
+  if(musicOn){ audio.pause(); musicBtn.classList.remove('spinning'); }
+  else { audio.play(); musicBtn.classList.add('spinning'); }
+  musicOn = !musicOn;
+});
+
+// ADMIN PANEL LOGIC (Passcode: 0000)
+function openAdminModal() { document.getElementById('adminModal').classList.add('active'); }
+function closeAdminModal() { document.getElementById('adminModal').classList.remove('active'); }
+
+function checkAdminPass() {
+  const pass = document.getElementById('adminPassInput').value;
+  if (pass === "0000") {
+    document.getElementById('adminAuthStep').style.display = 'none';
+    document.getElementById('adminFormStep').style.display = 'block';
+
+    // Populate inputs with current config
+    document.getElementById('cfgName').value = config.name;
+    document.getElementById('cfgTagline').value = config.tagline;
+    document.getElementById('cfgDate').value = config.targetDate;
+    document.getElementById('cfgSteps').value = config.steps.join('\n');
+    document.getElementById('cfgPhotos').value = config.photos.join(', ');
+    document.getElementById('cfgLetter').value = config.letter;
+    document.getElementById('cfgSignoff').value = config.signoff;
+    document.getElementById('cfgPhone').value = config.phone;
+    document.getElementById('cfgWMsg').value = config.whatsappMsg;
+    document.getElementById('cfgTheme').value = config.theme;
+  } else {
+    alert("Incorrect Passcode!");
+  }
+}
+
+function saveAdminConfig() {
+  config.name = document.getElementById('cfgName').value;
+  config.tagline = document.getElementById('cfgTagline').value;
+  config.targetDate = document.getElementById('cfgDate').value;
+  config.steps = document.getElementById('cfgSteps').value.split('\n').filter(s => s.trim().length > 0);
+  config.photos = document.getElementById('cfgPhotos').value.split(',').map(s => s.trim()).filter(s => s.length > 0);
+  config.letter = document.getElementById('cfgLetter').value;
+  config.signoff = document.getElementById('cfgSignoff').value;
+  config.phone = document.getElementById('cfgPhone').value;
+  config.whatsappMsg = document.getElementById('cfgWMsg').value;
+  config.theme = document.getElementById('cfgTheme').value;
+
+  localStorage.setItem('pahanya_bday_config', JSON.stringify(config));
+  applyConfig();
+  closeAdminModal();
+  alert("Settings Saved Successfully!");
+}
+
+window.onload = () => {
+  loadAdminConfig();
+};
+</script>
+</body>
+</html>
+
