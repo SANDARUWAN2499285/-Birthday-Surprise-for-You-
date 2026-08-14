@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Surprise!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Great+Vibes&family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+        .font-cursive { font-family: 'Great Vibes', cursive; }
+        .font-cute { font-family: 'Fredoka', cursive; }
+
+        /* Color Themes */
+        .theme-lovely {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+            color: #4a154b;
+        }
+        .theme-pastel {
+            background: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            color: #1e3c72;
+        }
+        .theme-dark {
+            background: linear-gradient(135deg, #2b5876 0%, #4e4376 100%);
+            color: #ffffff;
+        }
+
+        /* Floating Hearts, Balloons, Pandas */
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-1000px) rotate(720deg); opacity: 0; }
+        }
+        .particle {
+            position: fixed;
+            bottom: -50px;
+            font-size: 26px;
+            animation: floatUp 8s linear infinite;
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        /* Candle Flame Flicker */
+        @keyframes flicker {
+            0%, 100% { transform: scale(1); opacity: 0.9; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        .flame {
+            animation: flicker 0.5s infinite ease-in-out;
+            transform-origin: center bottom;
+        }
+
+        /* Typing Cursor */
+        .typing-cursor::after {
+            content: '|';
+            animation: blink 0.7s infinite;
+        }
+        @keyframes blink { 50% { opacity: 0; } }
+    </style>
+</head>
+<body id="mainBody" class="theme-lovely min-h-screen relative flex flex-col justify-between items-center p-4">
+
+    <div id="particleContainer"></div>
+
+    <button onclick="openAdminModal()" class="fixed top-4 right-4 bg-white/80 hover:bg-white text-gray-800 font-semibold px-4 py-2 rounded-full shadow-lg backdrop-blur-md z-50 text-sm flex items-center gap-2 border border-white/50 transition-all">
+        <i class="fa-solid fa-gear text-pink-500"></i> Admin Panel
+    </button>
+
+    <main class="w-full max-w-xl mx-auto my-auto py-8 text-center z-20">
+
+        <div id="step1" class="step-card space-y-6">
+            <div class="text-6xl animate-bounce">🐼 🧸 🎈</div>
+            <h1 id="dispHeading" class="text-4xl md:text-5xl font-bold font-cute tracking-wide">
+                Happy Birthday!
+            </h1>
+            <p id="dispTyping" class="text-lg md:text-xl font-medium min-h-[4rem] typing-cursor bg-white/30 backdrop-blur-md p-4 rounded-2xl shadow-sm border border-white/40">
+                </p>
+            <button onclick="nextStep(2)" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-full shadow-xl hover:scale-105 transition-all text-lg border-2 border-white">
+                Next Surprise ✨ <i class="fa-solid fa-arrow-right ml-2"></i>
+            </button>
+        </div>
+
+        <div id="step2" class="step-card hidden space-y-6">
+            <h2 class="text-3xl font-bold font-cute">Counting Down To The Big Day 🎉</h2>
+            <div class="grid grid-cols-4 gap-2 md:gap-4 text-center">
+                <div class="bg-white/40 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-md">
+                    <span id="timerDays" class="text-3xl md:text-4xl font-bold block">00</span>
+                    <span class="text-xs uppercase font-semibold">Days</span>
+                </div>
+                <div class="bg-white/40 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-md">
+                    <span id="timerHours" class="text-3xl md:text-4xl font-bold block">00</span>
+                    <span class="text-xs uppercase font-semibold">Hours</span>
+                </div>
+                <div class="bg-white/40 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-md">
+                    <span id="timerMinutes" class="text-3xl md:text-4xl font-bold block">00</span>
+                    <span class="text-xs uppercase font-semibold">Mins</span>
+                </div>
+                <div class="bg-white/40 backdrop-blur-md p-3 rounded-2xl border border-white/50 shadow-md">
+                    <span id="timerSeconds" class="text-3xl md:text-4xl font-bold block">00</span>
+                    <span class="text-xs uppercase font-semibold">Secs</span>
+                </div>
+            </div>
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="nextStep(1)" class="text-sm underline opacity-80 hover:opacity-100">Back</button>
+                <button onclick="nextStep(3)" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-full shadow-xl hover:scale-105 transition-all text-lg border-2 border-white">
+                    See Memories 📸
+                </button>
+            </div>
+        </div>
+
+        <div id="step3" class="step-card hidden space-y-6">
+            <h2 class="text-3xl font-bold font-cute">Beautiful Memories 💖</h2>
+            <div class="relative w-full h-72 md:h-80 bg-white/50 rounded-3xl overflow-hidden shadow-2xl border-4 border-white flex items-center justify-center">
+                <img id="galleryImg" src="" class="w-full h-full object-cover transition-all duration-500" alt="Memory">
+                <button onclick="prevImage()" class="absolute left-3 bg-black/40 hover:bg-black/60 text-white p-3 rounded-full backdrop-blur-sm">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <button onclick="nextImage()" class="absolute right-3 bg-black/40 hover:bg-black/60 text-white p-3 rounded-full backdrop-blur-sm">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="nextStep(2)" class="text-sm underline opacity-80 hover:opacity-100">Back</button>
+                <button onclick="nextStep(4)" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-full shadow-xl hover:scale-105 transition-all text-lg border-2 border-white">
+                    Special Message 💌
+                </button>
+            </div>
+        </div>
+
+        <div id="step4" class="step-card hidden space-y-6">
+            <h2 class="text-3xl font-bold font-cute">A Special Letter For You 📝</h2>
+            <div class="bg-white/60 backdrop-blur-md p-6 rounded-3xl shadow-xl border border-white text-left space-y-3">
+                <p id="dispWishMessage" class="font-cursive leading-relaxed text-2xl text-pink-950">
+                    </p>
+            </div>
+            <div class="flex justify-between items-center pt-4">
+                <button onclick="nextStep(3)" class="text-sm underline opacity-80 hover:opacity-100">Back</button>
+                <button onclick="nextStep(5)" class="bg-pink-500 hover:bg-pink-600 text-white font-bold px-8 py-3 rounded-full shadow-xl hover:scale-105 transition-all text-lg border-2 border-white">
+                    Cut The Cake 🎂
+                </button>
+            </div>
+        </div>
+
+        <div id="step5" class="step-card hidden space-y-6">
+            <h2 class="text-3xl font-bold font-cute">Make A Wish & Blow Candles! 🕯️</h2>
+            <p class="text-sm opacity-80">Click the candle flame to blow it out!</p>
+            
+            <div class="relative w-48 h-48 mx-auto flex flex-col items-center justify-end">
+                <div id="candle" onclick="blowCandle()" class="cursor-pointer mb-2 flex flex-col items-center">
+                    <div id="flame" class="flame w-5 h-7 bg-yellow-400 rounded-full shadow-[0_0_20px_#f59e0b]"></div>
+                    <div class="w-2 h-8 bg-gradient-to-b from-pink-300 to-purple-400 rounded-sm"></div>
+                </div>
+                <div class="w-40 h-16 bg-pink-300 rounded-t-2xl shadow-inner border-t-4 border-white flex items-center justify-center relative overflow-hidden">
+                    <div class="absolute top-0 w-full h-4 bg-white/70 rounded-b-full"></div>
+                    <span class="text-xs font-bold text-pink-800 z-10">HAPPY BIRTHDAY</span>
+                </div>
+                <div class="w-48 h-12 bg-yellow-100 rounded-b-3xl border-t-4 border-pink-400 shadow-xl flex items-center justify-center">
+                    <span class="text-xl">🍓 🎂 🍓</span>
+                </div>
+            </div>
+
+            <div class="pt-2 text-xs font-bold tracking-widest opacity-90 uppercase text-pink-900">
+                Powered by Nirosha Sandaruwan
+            </div>
+
+            <div class="pt-4">
+                <button onclick="triggerThankYouPopup()" class="bg-green-500 hover:bg-green-600 text-white font-bold px-10 py-4 rounded-full shadow-2xl hover:scale-105 transition-all text-xl border-2 border-white animate-pulse flex items-center justify-center mx-auto gap-2">
+                    <i class="fa-brands fa-whatsapp text-2xl"></i> Say Thank You 🥰
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="adminModal" class="fixed inset-0 bg-black/70 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-gray-800">
+            <div class="flex justify-between items-center border-b pb-3">
+                <h3 class="text-xl font-bold flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-pink-500"></i> Admin Panel
+                </h3>
+                <button onclick="closeAdminModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+            </div>
+
+            <div id="adminLoginSec" class="space-y-4">
+                <p class="text-sm text-gray-600">Enter Admin Passcode (Default: <b>1234</b>)</p>
+                <input type="password" id="adminPassInput" class="w-full border p-3 rounded-xl focus:ring-2 focus:ring-pink-400 outline-none" placeholder="Enter Passcode">
+                <button onclick="verifyAdminPass()" class="w-full bg-pink-500 text-white font-bold py-3 rounded-xl shadow-md hover:bg-pink-600">Unlock Settings</button>
+            </div>
+
+            <div id="adminFormSec" class="hidden space-y-4 text-left text-sm">
+                <div>
+                    <label class="font-bold block mb-1">Main Heading:</label>
+                    <input type="text" id="cfgHeading" class="w-full border p-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">Typing Message:</label>
+                    <textarea id="cfgTyping" class="w-full border p-2 rounded-lg" rows="2"></textarea>
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">Target Birthday Date:</label>
+                    <input type="date" id="cfgDate" class="w-full border p-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">Image URLs (Comma Separated):</label>
+                    <textarea id="cfgPhotos" class="w-full border p-2 rounded-lg" rows="2"></textarea>
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">Detailed Wish Message:</label>
+                    <textarea id="cfgWish" class="w-full border p-2 rounded-lg" rows="4"></textarea>
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">WhatsApp Phone Number (with country code):</label>
+                    <input type="text" id="cfgPhone" class="w-full border p-2 rounded-lg" placeholder="94741570339">
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">WhatsApp Message:</label>
+                    <input type="text" id="cfgWhatsappMsg" class="w-full border p-2 rounded-lg">
+                </div>
+                <div>
+                    <label class="font-bold block mb-1">Select Theme:</label>
+                    <select id="cfgTheme" class="w-full border p-2 rounded-lg">
+                        <option value="theme-lovely">Lovely Pink & Hearts</option>
+                        <option value="theme-pastel">Pastel Blue Dreams</option>
+                        <option value="theme-dark">Romantic Dark Night</option>
+                    </select>
+                </div>
+                <button onclick="saveAdminSettings()" class="w-full bg-green-500 text-white font-bold py-3 rounded-xl shadow-lg hover:bg-green-600">
+                    <i class="fa-solid fa-floppy-disk mr-2"></i> Save All Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <audio id="bgMusic" loop src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_c8c8a7315b.mp3?filename=happy-birthday-155461.mp3"></audio>
+
+    <script>
+        // CONFIGURATION DATA
+        let config = {
+            heading: "Happy Birthday My Dear! 🥳",
+            typingText: "You bring so much joy, sweet moments, and warm laughter into my life every single day... ✨",
+            targetDate: "2026-12-31",
+            photos: [
+                "https://images.unsplash.com/photo-1513151233558-d860c5398176?w=600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1530103862676-de8c9debad1d?w=600&auto=format&fit=crop",
+                "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=600&auto=format&fit=crop"
+            ],
+            wishMessage: "On this special day, I wish you all the happiness, good health, and success in the world. May all your dreams come true! ❤️",
+            phone: "94741570339",
+            whatsappMsg: "Thank you so much your surprise 🥹❤️",
+            theme: "theme-lovely"
+        };
+
+        let currentImageIdx = 0;
+
+        function loadConfig() {
+            const saved = localStorage.getItem('bday_config_v2');
+            if (saved) {
+                config = JSON.parse(saved);
+            }
+            applyConfig();
+        }
+
+        function applyConfig() {
+            document.getElementById('dispHeading').innerText = config.heading;
+            document.getElementById('dispWishMessage').innerText = config.wishMessage;
+            document.getElementById('mainBody').className = `${config.theme} min-h-screen relative flex flex-col justify-between items-center p-4`;
+            
+            if (config.photos.length > 0) {
+                document.getElementById('galleryImg').src = config.photos[0];
+            }
+
+            startTypingEffect(config.typingText);
+            startCountdown(config.targetDate);
+        }
+
+        function startTypingEffect(text) {
+            const elem = document.getElementById('dispTyping');
+            elem.innerText = "";
+            let i = 0;
+            function type() {
+                if (i < text.length) {
+                    elem.innerText += text.charAt(i);
+                    i++;
+                    setTimeout(type, 45);
+                }
+            }
+            type();
+        }
+
+        function nextStep(stepNum) {
+            document.querySelectorAll('.step-card').forEach(card => card.classList.add('hidden'));
+            document.getElementById(`step${stepNum}`).classList.remove('hidden');
+
+            const audio = document.getElementById('bgMusic');
+            if (audio.paused) {
+                audio.play().catch(() => {});
+            }
+
+            if (stepNum === 5) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            }
+        }
+
+        function startCountdown(dateStr) {
+            const target = new Date(dateStr).getTime();
+            setInterval(() => {
+                const now = new Date().getTime();
+                const diff = target - now;
+
+                if (diff > 0) {
+                    const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                    const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                    const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                    const secs = Math.floor((diff % (1000 * 60)) / 1000);
+
+                    document.getElementById('timerDays').innerText = days < 10 ? '0' + days : days;
+                    document.getElementById('timerHours').innerText = hours < 10 ? '0' + hours : hours;
+                    document.getElementById('timerMinutes').innerText = mins < 10 ? '0' + mins : mins;
+                    document.getElementById('timerSeconds').innerText = secs < 10 ? '0' + secs : secs;
+                }
+            }, 1000);
+        }
+
+        function prevImage() {
+            if (config.photos.length === 0) return;
+            currentImageIdx = (currentImageIdx - 1 + config.photos.length) % config.photos.length;
+            document.getElementById('galleryImg').src = config.photos[currentImageIdx];
+        }
+
+        function nextImage() {
+            if (config.photos.length === 0) return;
+            currentImageIdx = (currentImageIdx + 1) % config.photos.length;
+            document.getElementById('galleryImg').src = config.photos[currentImageIdx];
+        }
+
+        function blowCandle() {
+            document.getElementById('flame').classList.add('hidden');
+            confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
+        }
+
+        function triggerThankYouPopup() {
+            confetti({ particleCount: 200, spread: 100, origin: { y: 0.5 } });
+            const encodedMsg = encodeURIComponent(config.whatsappMsg);
+            const url = `https://wa.me/${config.phone}?text=${encodedMsg}`;
+            setTimeout(() => {
+                window.open(url, '_blank');
+            }, 800);
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particleContainer');
+            const icons = ['❤️', '🎈', '💖', '🧸', '🐼', '✨', '🎂'];
+            
+            setInterval(() => {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.innerText = icons[Math.floor(Math.random() * icons.length)];
+                particle.style.left = Math.random() * 100 + 'vw';
+                particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+                
+                container.appendChild(particle);
+                setTimeout(() => particle.remove(), 8000);
+            }, 600);
+        }
+
+        function openAdminModal() { document.getElementById('adminModal').classList.remove('hidden'); }
+        function closeAdminModal() { document.getElementById('adminModal').classList.add('hidden'); }
+
+        function verifyAdminPass() {
+            const pass = document.getElementById('adminPassInput').value;
+            if (pass === "1234") {
+                document.getElementById('adminLoginSec').classList.add('hidden');
+                document.getElementById('adminFormSec').classList.remove('hidden');
+
+                document.getElementById('cfgHeading').value = config.heading;
+                document.getElementById('cfgTyping').value = config.typingText;
+                document.getElementById('cfgDate').value = config.targetDate;
+                document.getElementById('cfgPhotos').value = config.photos.join(', ');
+                document.getElementById('cfgWish').value = config.wishMessage;
+                document.getElementById('cfgPhone').value = config.phone;
+                document.getElementById('cfgWhatsappMsg').value = config.whatsappMsg;
+                document.getElementById('cfgTheme').value = config.theme;
+            } else {
+                alert('Invalid Passcode!');
+            }
+        }
+
+        function saveAdminSettings() {
+            config.heading = document.getElementById('cfgHeading').value;
+            config.typingText = document.getElementById('cfgTyping').value;
+            config.targetDate = document.getElementById('cfgDate').value;
+            
+            const photoInput = document.getElementById('cfgPhotos').value;
+            config.photos = photoInput.split(',').map(url => url.trim()).filter(url => url.length > 0);
+            
+            config.wishMessage = document.getElementById('cfgWish').value;
+            config.phone = document.getElementById('cfgPhone').value;
+            config.whatsappMsg = document.getElementById('cfgWhatsappMsg').value;
+            config.theme = document.getElementById('cfgTheme').value;
+
+            localStorage.setItem('bday_config_v2', JSON.stringify(config));
+            applyConfig();
+            closeAdminModal();
+            alert('Settings Saved Successfully!');
+        }
+
+        window.onload = () => {
+            loadConfig();
+            createParticles();
+        };
+    </script>
+</body>
+</html>
+
